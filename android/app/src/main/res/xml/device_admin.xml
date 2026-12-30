@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  No policy is used: rebooting the phone needs none. Kept out of the device
+  admin apps in Android's settings, where switching it on does nothing but
+  keep the app from being uninstalled.
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android" android:visible="false">
+    <uses-policies />
+</device-admin>

@@ -57,7 +57,8 @@ import android.os.PowerManager
  *
  * Android lets a camera service start only from something the user did:
  * the Start button, or a tap on the notification Resume posts when the
- * service was stopped by a reboot, an update or the system itself.
+ * service was stopped by a reboot, an update or the system itself. A
+ * device owner may start it at any time, and needs no tap.
  */
 class CaptureService : Service() {
     private lateinit var thread: HandlerThread
@@ -81,6 +82,7 @@ class CaptureService : Service() {
                 if (running) {
                     wakeLock?.acquire((seconds + WAKE_MARGIN) * 1000L)
                     handler.postDelayed(this, seconds * 1000L)
+                    Owner.rebootIfDue(this@CaptureService)
                 }
             }
         }
@@ -106,11 +108,12 @@ class CaptureService : Service() {
                 /*
                  * Restarted by the system after it killed the process. A
                  * service started from the background may not use the
-                 * camera, so ask the user to tap instead.
+                 * camera, unless by a device owner, so this start is given
+                 * up for another, which stopSelf leaves alone.
                  */
                 if (running) return START_STICKY
-                if (settings.wanted) Resume.offer(this)
-                stopSelf()
+                if (settings.wanted) Resume.again(this)
+                stopSelf(startId)
                 return START_NOT_STICKY
             }
         }
@@ -201,6 +204,9 @@ class CaptureService : Service() {
             } else {
                 listOf(Manifest.permission.CAMERA)
             }
+
+        fun startIntent(context: Context): Intent =
+            Intent(context, CaptureService::class.java).setAction(ACTION_START)
 
         fun allowed(context: Context): Boolean =
             needed.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }

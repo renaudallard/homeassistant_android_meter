@@ -78,6 +78,8 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var picture: ImageView
     private lateinit var unlimited: Button
+    private lateinit var owner: TextView
+    private lateinit var giveUp: Button
     private lateinit var crop: Button
     private var shownPicture: ByteArray? = null
     private var lenses: List<Lens> = emptyList()
@@ -135,6 +137,10 @@ class MainActivity : Activity() {
         column.addView(TextView(this).apply { text = getString(R.string.charger) })
         unlimited = Button(this).apply { text = getString(R.string.battery) }
         column.addView(unlimited, MATCH_PARENT, WRAP_CONTENT)
+        owner = TextView(this)
+        column.addView(owner, MATCH_PARENT, WRAP_CONTENT)
+        giveUp = Button(this).apply { text = getString(R.string.give_up) }
+        column.addView(giveUp, MATCH_PARENT, WRAP_CONTENT)
         column.addView(picture, MATCH_PARENT, WRAP_CONTENT)
         val privacyButton = Button(this).apply { text = getString(R.string.privacy) }
         column.addView(privacyButton, MATCH_PARENT, WRAP_CONTENT)
@@ -143,6 +149,7 @@ class MainActivity : Activity() {
         toggle.setOnClickListener { if (Status.running) stop() else withPermissions(Asked.START) }
         shoot.setOnClickListener { withPermissions(Asked.SHOOT) }
         unlimited.setOnClickListener { askUnlimited() }
+        giveUp.setOnClickListener { askGiveUp() }
         pasteButton.setOnClickListener { paste() }
         crop.setOnClickListener { cropIt() }
         privacyButton.setOnClickListener { openPrivacy() }
@@ -309,6 +316,12 @@ class MainActivity : Activity() {
         val power = getSystemService(PowerManager::class.java)
         unlimited.visibility =
             if (power.isIgnoringBatteryOptimizations(packageName)) View.GONE else View.VISIBLE
+        val held = Owner.held(this)
+        owner.visibility = if (held) View.VISIBLE else View.GONE
+        giveUp.visibility = owner.visibility
+        if (held) {
+            owner.text = getString(if (Owner.locked(this)) R.string.owner_locked else R.string.owner)
+        }
         val jpeg = Status.picture
         if (jpeg != null && jpeg !== shownPicture) {
             shownPicture = jpeg
@@ -323,6 +336,19 @@ class MainActivity : Activity() {
             Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                 .setData(Uri.parse("package:$packageName"))
         )
+    }
+
+    /* Asked twice, since only adb gives the role back. */
+    private fun askGiveUp() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.give_up)
+            .setMessage(R.string.give_up_text)
+            .setPositiveButton(R.string.give_up_yes) { _, _ ->
+                Owner.giveUp(this)
+                refresh()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /* Google Play wants the privacy policy reachable from the app. */
@@ -374,7 +400,7 @@ class MainActivity : Activity() {
     }
 
     private fun start() {
-        startForegroundService(Intent(this, CaptureService::class.java).setAction(CaptureService.ACTION_START))
+        startForegroundService(CaptureService.startIntent(this))
     }
 
     private fun stop() {

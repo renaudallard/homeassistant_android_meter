@@ -36,7 +36,8 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * The notification that brings the watch back after something stopped it.
+ * Brings the watch back after something stopped it: at once when the app
+ * is device owner, else with a notification.
  *
  * Tapping it starts the service straight from the notification, which is
  * one of the few ways Android lets a service started outside the app use
@@ -46,6 +47,18 @@ import android.content.Intent
 object Resume {
     private const val CHANNEL = "resume"
     private const val NOTIFICATION = 2
+
+    fun again(context: Context) {
+        if (Owner.held(context)) {
+            try {
+                /* Null when Android drops the start without a word. */
+                if (context.startForegroundService(CaptureService.startIntent(context)) != null) return
+            } catch (e: IllegalStateException) {
+                /* Refused all the same: left to a tap. */
+            }
+        }
+        offer(context)
+    }
 
     fun offer(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -60,7 +73,7 @@ object Resume {
             PendingIntent.getForegroundService(
                 context,
                 0,
-                Intent(context, CaptureService::class.java).setAction(CaptureService.ACTION_START),
+                CaptureService.startIntent(context),
                 PendingIntent.FLAG_IMMUTABLE,
             )
         } else {
@@ -86,12 +99,12 @@ object Resume {
     }
 }
 
-/** After a reboot or an update of the app, offers to resume a watch that was on. */
+/** After a reboot or an update of the app, resumes a watch that was on, or offers to. */
 class Restarted : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED ->
-                if (Settings(context).wanted) Resume.offer(context)
+                if (Settings(context).wanted) Resume.again(context)
         }
     }
 }

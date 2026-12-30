@@ -330,6 +330,55 @@ cost of the year and of the month.
 | Implausible reading | The drums show a value the meter cannot have reached. Check the reading, and type the right one. |
 | OK | The picture was read. |
 
+## Rebooting the phone by itself
+
+The app can reboot the phone once it has been up for 30 days, and start the
+watch again with no tap. Android only lets the device owner do that, a role
+meant for phones managed by a company. It is given once, from a computer:
+
+1. **Prepare the phone**: pair the app and press **Start** once, so that it
+   has the permissions it asks for. Remove every account from the phone,
+   Google's included, and any second user: Android refuses the role
+   otherwise. With a screen lock the role is given, but the app does not
+   reboot the phone, see below.
+2. **Turn on USB debugging**: tap **Build number** seven times in Settings >
+   About phone, then turn on **USB debugging** in the developer options this
+   adds, on most phones under Settings > System.
+3. **Connect the phone** by USB to a computer with
+   [adb](https://developer.android.com/tools/adb), and accept the computer on
+   the phone's screen. `adb devices` then lists the phone as `device`, not
+   `unauthorized`.
+4. **Give the role**:
+
+   ```
+   adb shell dpm set-device-owner it.allard.androidmeter/.Admin
+   ```
+
+   It answers `Success: Device owner set to package
+   it.allard.androidmeter/.Admin`. An error that says `there are already some
+   accounts on the device` means some are left; this shows them:
+
+   ```
+   adb shell "dumpsys account | grep -A 3 Accounts:"
+   ```
+5. **Check it**: the main screen of the app says that it is the device owner
+   of the phone. USB debugging can be turned off again: the role stays.
+
+Then:
+
+- The phone reboots between two pictures, only while the watch is on. One
+  already up for 30 days reboots after the next picture.
+- With a screen lock the app does not reboot the phone: Android would not
+  start the watch before someone unlocks it.
+- The watch also starts by itself after any other reboot, once the phone is
+  unlocked if it has a screen lock, after an update of the app, or when
+  Android stopped it.
+- Android neither uninstalls a device owner nor clears its storage. Press
+  **Give up the device owner role** in the app first; the button only shows
+  while it has it.
+
+This was tried on a Motorola edge 20 with Android 13.
+
 ## Good to know
 
 - The reading lags while gas flows: the low drums are caught turning and
@@ -344,13 +393,16 @@ cost of the year and of the month.
   notification opens the app to ask for it first; one taken back after
   the notification came up brings it up again, to do so. Refusing it there
   ends the watch: no notification comes back until **Start** is pressed.
-  A watch started during **Take one picture** waits for that picture.
+  A watch started during **Take one picture** waits for that picture. An
+  app made [device owner](#rebooting-the-phone-by-itself) needs no tap,
+  unless a permission is missing.
 - A phone left on for weeks can lose its camera. On a Motorola edge 20
   with Android 13, the camera driver failed after 49.7 days without a
   reboot, and kept failing until the next one. The app then says
   **Camera failed** and Home Assistant shows Phone offline. Reboot the
   phone, then tap **The meter watch stopped** to start the watch again.
-  A reboot once a month keeps the phone below that limit.
+  A reboot once a month keeps the phone below that limit, and the app can
+  [do it by itself](#rebooting-the-phone-by-itself).
 - A reading typed lower than the current one is a correction. Up to 10%
   lower, Home Assistant counts the difference as negative consumption and
   logs once that the sensor is not strictly increasing. More than 10%

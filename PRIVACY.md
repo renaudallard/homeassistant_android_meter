@@ -43,8 +43,10 @@ show it on screen.
   screen off
 - Notifications: showing the notification of the watch, and the one
   that offers to resume it
-- Run at startup: offering to resume the watch after a restart or an
-  update
+- Run at startup: resuming the watch, or offering to, after a restart or
+  an update
+- Device owner, only if you give the app that role with adb: rebooting
+  the phone after 30 days and resuming the watch with no tap
 - Ignore battery optimisations: keeping the watch running for days
   without Android stopping it
 - Wake lock: finishing a picture and its upload while the screen is off
@@ -54,8 +56,9 @@ show it on screen.
 ## Removing your data
 
 Uninstalling the app, or clearing its storage in Android's settings,
-deletes everything it keeps. Pictures already sent are in your Home
-Assistant, which the app has no control over.
+deletes everything it keeps. An app made device owner has to give up that
+role first, with the button on its main screen. Pictures already sent
+are in your Home Assistant, which the app has no control over.
 
 ## Children
 

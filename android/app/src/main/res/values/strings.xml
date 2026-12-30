@@ -51,6 +51,11 @@
     <string name="watching">Watching the meter</string>
     <string name="charger">Keep the phone on its charger. The pictures go on with the screen off.</string>
     <string name="battery">Let it run without battery limits</string>
+    <string name="owner">This app is the device owner of the phone. While the watch is on, it reboots the phone once it has been up for a month and starts the watch again.</string>
+    <string name="owner_locked">This app is the device owner of the phone. It does not reboot the phone each month, since the phone has a screen lock: the watch could only start again once it is unlocked.</string>
+    <string name="give_up">Give up the device owner role</string>
+    <string name="give_up_text">The app no longer reboots the phone, and once stopped the watch waits for a tap. Only a computer with adb can give the role back.</string>
+    <string name="give_up_yes">Give up</string>
     <string name="resume_channel">Watch stopped</string>
     <string name="resume_title">The meter watch stopped</string>
     <string name="resume_text">Tap to take pictures again.</string>
