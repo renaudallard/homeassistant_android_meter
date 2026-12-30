@@ -1,0 +1,3 @@
+- Optional: made device owner from a computer with adb, the app reboots the phone every 30 days and starts the watch again by itself, also after an update
+- A button in the app gives that role up
+- Without the role nothing changes
