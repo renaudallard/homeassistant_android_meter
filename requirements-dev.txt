@@ -1,6 +1,9 @@
 # Pinned so a green run here means a green run anywhere. The pinned
 # homeassistant is also the floor hacs.json declares, and
 # pytest-homeassistant is released by Home Assistant with the same version.
+# It patches habluetooth, so that one goes with them: take the version its
+# bluetooth extra names.
+habluetooth==7.1.2
 homeassistant==2026.11.0
 mypy==2.3.1
 pytest-homeassistant==2026.11.0
