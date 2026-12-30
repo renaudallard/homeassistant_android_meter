@@ -13,6 +13,7 @@ THE PHONE IS ONLY A CAMERA
 • Draw the crop over the drum windows on the phone, or let Home Assistant find the counter
 • Keeps taking pictures with the screen off, with its notification showing; keep the phone on its charger
 • Interval, torch and every other setting live in Home Assistant
+• Optional, for a phone with no other use: made device owner from a computer with adb, the app reboots the phone every 30 days and starts the watch again by itself. Off unless you set it up, and a button in the app gives the role up
 
 PRIVATE BY DESIGN
 • Pictures go only to your Home Assistant, over your local network
