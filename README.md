@@ -345,6 +345,12 @@ cost of the year and of the month.
   the notification came up brings it up again, to do so. Refusing it there
   ends the watch: no notification comes back until **Start** is pressed.
   A watch started during **Take one picture** waits for that picture.
+- A phone left on for weeks can lose its camera. On a Motorola edge 20
+  with Android 13, the camera driver failed after 49.7 days without a
+  reboot, and kept failing until the next one. The app then says
+  **Camera failed** and Home Assistant shows Phone offline. Reboot the
+  phone, then tap **The meter watch stopped** to start the watch again.
+  A reboot once a month keeps the phone below that limit.
 - A reading typed lower than the current one is a correction. Up to 10%
   lower, Home Assistant counts the difference as negative consumption and
   logs once that the sensor is not strictly increasing. More than 10%
